@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>柬食 — Cambodia Kitchen</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Noto+Serif+JP:wght@300;400;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #faf6ef;
+    --ink: #1a1208;
+    --red: #c0392b;
+    --gold: #c9922a;
+    --moss: #4a6741;
+    --mist: #e8dfd0;
+    --smoke: #8a7968;
+    --paper: #f2ebe0;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--cream);
+    color: var(--ink);
+    font-family: 'DM Sans', sans-serif;
+    overflow-x: hidden;
+  }
+
+  /* ── HERO ── */
+  header {
+    position: relative;
+    background: var(--ink);
+    padding: 80px 40px 60px;
+    text-align: center;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      45deg, transparent, transparent 18px,
+      rgba(255,255,255,.025) 18px, rgba(255,255,255,.025) 19px
+    );
+  }
+  .header-jp {
+    font-family: 'Noto Serif JP', serif;
+    font-weight: 700;
+    font-size: clamp(3rem, 10vw, 7rem);
+    color: var(--gold);
+    letter-spacing: .12em;
+    line-height: 1;
+    animation: fadeDown .9s ease both;
+  }
+  .header-en {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    color: rgba(255,255,255,.7);
+    font-size: clamp(1rem, 3vw, 1.5rem);
+    letter-spacing: .4em;
+    text-transform: uppercase;
+    margin-top: 10px;
+    animation: fadeDown .9s .2s ease both;
+  }
+  .header-rule {
+    width: 120px; height: 2px;
+    background: var(--red);
+    margin: 24px auto 0;
+    animation: scaleIn .8s .4s ease both;
+  }
+
+  /* ── MENU GRID ── */
+  main {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 60px 24px 80px;
+  }
+  .section-label {
+    font-family: 'Noto Serif JP', serif;
+    font-size: .8rem;
+    letter-spacing: .35em;
+    text-transform: uppercase;
+    color: var(--smoke);
+    text-align: center;
+    margin-bottom: 48px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 32px;
+  }
+
+  /* ── CARD ── */
+  .card {
+    background: #fff;
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 4px 24px rgba(26,18,8,.06);
+    transition: transform .35s ease, box-shadow .35s ease;
+    animation: riseUp .7s ease both;
+    cursor: pointer;
+    position: relative;
+  }
+  .card:hover { transform: translateY(-8px); box-shadow: 0 16px 48px rgba(26,18,8,.13); }
+  .card:nth-child(1)  { animation-delay:.05s } .card:nth-child(2)  { animation-delay:.10s }
+  .card:nth-child(3)  { animation-delay:.15s } .card:nth-child(4)  { animation-delay:.20s }
+  .card:nth-child(5)  { animation-delay:.25s } .card:nth-child(6)  { animation-delay:.30s }
+  .card:nth-child(7)  { animation-delay:.35s } .card:nth-child(8)  { animation-delay:.40s }
+  .card:nth-child(9)  { animation-delay:.45s } .card:nth-child(10) { animation-delay:.50s }
+
+  .card-art {
+    height: 220px;
+    display: flex; align-items: center; justify-content: center;
+    position: relative; overflow: hidden;
+  }
+  .card-art img { width:100%; height:100%; object-fit:cover; display:block; transition: transform .4s ease; }
+  .card:hover .card-art img { transform: scale(1.05); }
+
+  /* Add-to-cart overlay */
+  .add-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(26,18,8,.45);
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0;
+    transition: opacity .3s ease;
+  }
+  .card:hover .add-overlay { opacity: 1; }
+  .add-overlay-btn {
+    background: var(--gold);
+    color: #fff;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    font-size: .95rem;
+    letter-spacing: .06em;
+    padding: 12px 28px;
+    border-radius: 99px;
+    border: none;
+    cursor: pointer;
+    transform: translateY(8px);
+    transition: transform .3s ease, background .2s;
+  }
+  .card:hover .add-overlay-btn { transform: translateY(0); }
+  .add-overlay-btn:hover { background: #b07d20; }
+
+  /* Added flash */
+  .card.added-flash { animation: flashCard .45s ease both; }
+  @keyframes flashCard {
+    0%   { box-shadow: 0 0 0 0 rgba(201,146,42,.6); }
+    50%  { box-shadow: 0 0 0 14px rgba(201,146,42,.15); }
+    100% { box-shadow: 0 4px 24px rgba(26,18,8,.06); }
+  }
+
+  .card-body { padding: 20px 22px 24px; border-top: 1px solid var(--mist); }
+  .card-header { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:8px; }
+  .dish-name { font-family:'Playfair Display',serif; font-size:1.25rem; font-weight:700; color:var(--ink); }
+  .dish-jp   { font-family:'Noto Serif JP',serif; font-size:.75rem; color:var(--smoke); letter-spacing:.15em; }
+  .dish-price { font-weight:500; font-size:1rem; color:var(--red); }
+  .dish-desc  { font-size:.82rem; line-height:1.65; color:var(--smoke); margin-bottom:14px; }
+  .tags { display:flex; flex-wrap:wrap; gap:6px; }
+  .tag  { background:var(--paper); color:var(--moss); font-size:.7rem; font-weight:500; padding:3px 9px; border-radius:99px; letter-spacing:.04em; }
+
+  /* ── CART FAB ── */
+  .cart-fab {
+    position: fixed;
+    bottom: 36px; right: 36px;
+    width: 64px; height: 64px;
+    background: var(--ink);
+    border-radius: 50%;
+    border: none;
+    cursor: pointer;
+    display: flex; align-items:center; justify-content:center;
+    box-shadow: 0 8px 32px rgba(26,18,8,.35);
+    z-index: 900;
+    transition: transform .25s ease, background .2s;
+  }
+  .cart-fab:hover { transform: scale(1.1); background: #2d1f0d; }
+  .cart-fab svg { width:26px; height:26px; stroke:#fff; fill:none; stroke-width:1.8; }
+  .cart-count {
+    position: absolute;
+    top: 6px; right: 6px;
+    background: var(--red);
+    color: #fff;
+    font-size: .7rem;
+    font-weight: 700;
+    min-width: 20px; height: 20px;
+    border-radius: 99px;
+    display: flex; align-items:center; justify-content:center;
+    padding: 0 4px;
+    transform: scale(0);
+    transition: transform .25s cubic-bezier(.34,1.56,.64,1);
+  }
+  .cart-count.visible { transform: scale(1); }
+
+  /* ── CART DRAWER ── */
+  .cart-backdrop {
+    position: fixed; inset: 0;
+    background: rgba(26,18,8,.5);
+    z-index: 1000;
+    opacity: 0; pointer-events: none;
+    transition: opacity .35s ease;
+  }
+  .cart-backdrop.open { opacity: 1; pointer-events: all; }
+
+  .cart-drawer {
+    position: fixed;
+    top: 0; right: 0; bottom: 0;
+    width: min(440px, 100vw);
+    background: var(--cream);
+    z-index: 1001;
+    display: flex; flex-direction: column;
+    transform: translateX(100%);
+    transition: transform .4s cubic-bezier(.77,0,.18,1);
+    box-shadow: -8px 0 48px rgba(26,18,8,.18);
+  }
+  .cart-drawer.open { transform: translateX(0); }
+
+  .drawer-header {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 28px 28px 20px;
+    border-bottom: 1px solid var(--mist);
+    flex-shrink: 0;
+  }
+  .drawer-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .drawer-title span {
+    font-family: 'Noto Serif JP', serif;
+    font-size: .8rem;
+    color: var(--smoke);
+    display: block;
+    font-weight: 300;
+    letter-spacing: .15em;
+    margin-top: 2px;
+  }
+  .drawer-close {
+    width: 36px; height: 36px;
+    background: var(--mist);
+    border: none; border-radius: 50%;
+    cursor: pointer;
+    display: flex; align-items:center; justify-content:center;
+    transition: background .2s;
+    flex-shrink: 0;
+  }
+  .drawer-close:hover { background: var(--smoke); }
+  .drawer-close svg { width:16px; height:16px; stroke: var(--ink); stroke-width: 2; }
+  .drawer-close:hover svg { stroke: #fff; }
+
+  .cart-items {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px 28px;
+  }
+  .cart-items::-webkit-scrollbar { width: 4px; }
+  .cart-items::-webkit-scrollbar-thumb { background: var(--mist); border-radius: 4px; }
+
+  .empty-cart {
+    display: flex; flex-direction: column;
+    align-items:center; justify-content:center;
+    height: 100%;
+    gap: 12px;
+    color: var(--smoke);
+  }
+  .empty-cart svg { width:60px; height:60px; stroke:var(--mist); stroke-width:1.2; fill:none; }
+  .empty-cart p { font-family:'Playfair Display',serif; font-style:italic; font-size:1rem; }
+
+  .cart-item {
+    display: flex; gap: 14px; align-items: center;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--mist);
+    animation: slideInItem .3s ease both;
+  }
+  @keyframes slideInItem {
+    from { opacity:0; transform:translateX(20px); }
+    to   { opacity:1; transform:translateX(0); }
+  }
+  .ci-img {
+    width: 64px; height: 64px;
+    border-radius: 12px;
+    overflow: hidden;
+    flex-shrink: 0;
+    background: var(--paper);
+  }
+  .ci-img img { width:100%; height:100%; object-fit:cover; }
+  .ci-info { flex: 1; min-width:0; }
+  .ci-name { font-family:'Playfair Display',serif; font-size:.95rem; font-weight:700; margin-bottom:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .ci-price { font-size:.8rem; color:var(--red); font-weight:500; }
+
+  .ci-qty {
+    display: flex; align-items:center; gap:8px;
+    flex-shrink: 0;
+  }
+  .qty-btn {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    border: 1.5px solid var(--mist);
+    background: #fff;
+    cursor: pointer;
+    font-size: 1rem;
+    display: flex; align-items:center; justify-content:center;
+    color: var(--ink);
+    transition: background .2s, border-color .2s;
+    line-height: 1;
+  }
+  .qty-btn:hover { background: var(--gold); border-color: var(--gold); color: #fff; }
+  .qty-num { font-weight: 600; font-size: .95rem; min-width: 20px; text-align:center; }
+  .ci-del {
+    background: none; border: none; cursor: pointer;
+    color: var(--smoke); padding: 4px;
+    border-radius: 6px;
+    transition: color .2s, background .2s;
+    flex-shrink: 0;
+  }
+  .ci-del:hover { color: var(--red); background: #fde8e8; }
+  .ci-del svg { width:16px; height:16px; stroke:currentColor; fill:none; stroke-width:2; }
+
+  .drawer-footer {
+    padding: 20px 28px 28px;
+    border-top: 1px solid var(--mist);
+    flex-shrink: 0;
+    background: #fff;
+  }
+  .subtotal-row {
+    display: flex; justify-content:space-between; align-items:center;
+    margin-bottom: 8px;
+  }
+  .subtotal-label { font-family:'Noto Serif JP',serif; font-size:.8rem; color:var(--smoke); letter-spacing:.1em; }
+  .subtotal-val   { font-family:'Playfair Display',serif; font-size:1.4rem; font-weight:700; color:var(--ink); }
+  .items-count    { font-size:.75rem; color:var(--smoke); margin-bottom:18px; }
+
+  .checkout-btn {
+    width: 100%;
+    padding: 16px;
+    background: var(--ink);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1rem;
+    font-weight: 500;
+    letter-spacing: .06em;
+    cursor: pointer;
+    display: flex; align-items:center; justify-content:center; gap: 8px;
+    transition: background .2s, transform .2s;
+  }
+  .checkout-btn:hover:not(:disabled) { background: #2d1f0d; transform: translateY(-1px); }
+  .checkout-btn:disabled { opacity: .45; cursor: default; }
+  .checkout-btn svg { width:18px; height:18px; stroke:#fff; fill:none; stroke-width:1.8; }
+
+  /* ── MODAL OVERLAY ── */
+  .modal-backdrop {
+    position: fixed; inset: 0;
+    background: rgba(26,18,8,.65);
+    z-index: 2000;
+    display: flex; align-items:center; justify-content:center;
+    padding: 24px;
+    opacity: 0; pointer-events: none;
+    transition: opacity .3s ease;
+  }
+  .modal-backdrop.open { opacity: 1; pointer-events: all; }
+
+  .modal {
+    background: var(--cream);
+    border-radius: 24px;
+    width: 100%; max-width: 440px;
+    padding: 40px 36px;
+    transform: translateY(24px) scale(.97);
+    transition: transform .35s cubic-bezier(.34,1.56,.64,1);
+    position: relative;
+    box-shadow: 0 24px 80px rgba(26,18,8,.3);
+  }
+  .modal-backdrop.open .modal { transform: translateY(0) scale(1); }
+
+  .modal-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    font-weight: 700;
+    margin-bottom: 4px;
+    color: var(--ink);
+  }
+  .modal-sub {
+    font-family: 'Noto Serif JP', serif;
+    font-size: .78rem;
+    color: var(--smoke);
+    letter-spacing: .15em;
+    margin-bottom: 28px;
+  }
+
+  .pay-options { display: flex; gap: 14px; margin-bottom: 28px; }
+  .pay-opt {
+    flex: 1;
+    border: 2px solid var(--mist);
+    border-radius: 14px;
+    padding: 18px 12px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color .25s, background .25s, transform .2s;
+    background: #fff;
+  }
+  .pay-opt:hover { border-color: var(--gold); transform: translateY(-2px); }
+  .pay-opt.selected { border-color: var(--gold); background: #fffaf0; box-shadow: 0 4px 20px rgba(201,146,42,.15); }
+  .pay-opt svg { width: 36px; height: 36px; margin-bottom: 8px; display: block; margin-inline: auto; }
+  .pay-opt-label { font-weight: 600; font-size: .9rem; color: var(--ink); }
+  .pay-opt-sub   { font-size: .72rem; color: var(--smoke); margin-top: 2px; }
+
+  .modal-total {
+    display: flex; justify-content:space-between; align-items:center;
+    background: var(--paper);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 24px;
+  }
+  .modal-total-label { font-size: .85rem; color: var(--smoke); }
+  .modal-total-val   { font-family:'Playfair Display',serif; font-size:1.3rem; font-weight:700; color:var(--ink); }
+
+  .pay-btn {
+    width: 100%;
+    padding: 16px;
+    background: var(--gold);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1.05rem;
+    font-weight: 600;
+    letter-spacing: .05em;
+    cursor: pointer;
+    transition: background .2s, transform .2s;
+  }
+  .pay-btn:hover:not(:disabled) { background: #b07d20; transform: translateY(-1px); }
+  .pay-btn:disabled { opacity: .45; cursor: default; }
+
+  .modal-back {
+    width: 100%; margin-top: 10px;
+    background: none; border: none;
+    color: var(--smoke); font-size: .85rem;
+    cursor: pointer; padding: 8px;
+    text-decoration: underline;
+    transition: color .2s;
+  }
+  .modal-back:hover { color: var(--ink); }
+
+  /* ── SUCCESS SCREEN ── */
+  .success-modal {
+    text-align: center;
+    padding: 20px 0 0;
+  }
+  .success-icon {
+    width: 88px; height: 88px;
+    background: #e8f5e9;
+    border-radius: 50%;
+    display: flex; align-items:center; justify-content:center;
+    margin: 0 auto 24px;
+    animation: popIn .5s cubic-bezier(.34,1.56,.64,1) both;
+  }
+  @keyframes popIn {
+    from { transform: scale(0); opacity:0; }
+    to   { transform: scale(1); opacity:1; }
+  }
+  .success-icon svg { width:44px; height:44px; stroke: #2e7d32; fill:none; stroke-width:2.5; }
+  .success-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 8px;
+  }
+  .success-sub {
+    font-family: 'Noto Serif JP', serif;
+    font-size: .8rem;
+    color: var(--smoke);
+    letter-spacing: .15em;
+    margin-bottom: 16px;
+  }
+  .success-msg { font-size: .9rem; color: var(--smoke); line-height: 1.6; margin-bottom: 28px; }
+  .success-ref {
+    background: var(--paper);
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-family: 'Noto Serif JP', serif;
+    font-size: .78rem;
+    letter-spacing: .1em;
+    color: var(--smoke);
+    margin-bottom: 28px;
+  }
+  .success-ref strong { color: var(--gold); font-size: .95rem; display: block; margin-top: 4px; font-family: 'Playfair Display', serif; }
+  .done-btn {
+    width: 100%;
+    padding: 16px;
+    background: var(--ink);
+    color: #fff;
+    border: none; border-radius: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1rem; font-weight: 500;
+    cursor: pointer;
+    transition: background .2s;
+  }
+  .done-btn:hover { background: #2d1f0d; }
+
+  /* ── FOOTER ── */
+  footer {
+    text-align: center;
+    padding: 32px;
+    font-family: 'Noto Serif JP', serif;
+    font-size: .8rem;
+    color: var(--smoke);
+    border-top: 1px solid var(--mist);
+  }
+
+  /* ── KEYFRAMES ── */
+  @keyframes fadeDown {
+    from { opacity:0; transform:translateY(-20px) } to { opacity:1; transform:translateY(0) }
+  }
+  @keyframes scaleIn {
+    from { transform:scaleX(0) } to { transform:scaleX(1) }
+  }
+  @keyframes riseUp {
+    from { opacity:0; transform:translateY(30px) } to { opacity:1; transform:translateY(0) }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-jp">柬食</div>
+  <div class="header-en">Cambodia Kitchen · Fine Menu</div>
+  <div class="header-rule"></div>
+</header>
+
+<main>
+  <p class="section-label">— Traditional Selection · 10 Signature Dishes —</p>
+  <div class="grid" id="menuGrid">
+
+    <!-- Cards injected by JS -->
+
+  </div>
+</main>
+
+<footer>
+  <p>ម្ហូបខ្មែរ · Cambodia Kitchen · All prices include tax · Menu changes seasonally</p>
+</footer>
+
+<!-- CART FAB -->
+<button class="cart-fab" id="cartFab" aria-label="Open cart">
+  <svg viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+  <div class="cart-count" id="cartCount">0</div>
+</button>
+
+<!-- CART DRAWER -->
+<div class="cart-backdrop" id="cartBackdrop"></div>
+<div class="cart-drawer" id="cartDrawer">
+  <div class="drawer-header">
+    <div class="drawer-title">
+      Your Order
+      <span>បញ្ជីម្ហូប · Cart</span>
+    </div>
+    <button class="drawer-close" id="drawerClose" aria-label="Close cart">
+      <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+
+  <div class="cart-items" id="cartItemsList">
+    <div class="empty-cart" id="emptyCart">
+      <svg viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+      <p>Your cart is empty</p>
+    </div>
+  </div>
+
+  <div class="drawer-footer">
+    <div class="subtotal-row">
+      <span class="subtotal-label">TOTAL</span>
+      <span class="subtotal-val" id="subtotalVal">0 ៛</span>
+    </div>
+    <div class="items-count" id="itemsCount">0 items</div>
+    <button class="checkout-btn" id="checkoutBtn" disabled>
+      <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      Proceed to Checkout
+    </button>
+  </div>
+</div>
+
+<!-- PAYMENT MODAL -->
+<div class="modal-backdrop" id="payModal">
+  <div class="modal" id="payModalBox">
+    <!-- dynamic content -->
+  </div>
+</div>
+
+<script>
+// ─── DATA ───────────────────────────────────────────────
+const menu = [
+  {
+    id: 1, name: "Laab Beef", jp: "ឡាបសាច់គោ", price: 28000,
+    img: "/img_html/Beef_salad.png",
+    desc: "Raw Beef marinated in Spicy Fish Sauce, making it half cooked. Dip it with the soy sauce making the taste more incredible.",
+    tags: ["Beef","Red Onion","Lemon","Soy Sauce","Chili"]
+  },
+  {
+    id: 2, name: "Fish Amok", jp: "អាម៉ុកត្រី", price: 28000,
+    img: "/img_html/fish_amok.png",
+    desc: "Traditional Khmer Delicacy, famous for both local and international. Amok made from fresh water fish, tender and mixed with coconut milk.",
+    tags: ["Fish","Coconut","Egg","Curry"]
+  },
+  {
+    id: 3, name: "Chicken Rice", jp: "បាយសាច់មាន់", price: 20000,
+    img: "/img_html/Fried_Chicken_Rice.png",
+    desc: "Traditional Khmer Breakfast, a fried chicken that comes together with Rice. Dipping it with the fish sauce making an unforgettable taste.",
+    tags: ["Chicken","Fish Sauce","Salad"]
+  },
+  {
+    id: 4, name: "Fried Crab", jp: "ឆាក្ដាម", price: 30000,
+    img: "/img_html/Fried_Crab.png",
+    desc: "A very unique delicacy of seafood, where the crab is fried in hot oil and covered up with spicy khmer curry.",
+    tags: ["Crab","Spicy Curry","Coconut","Chili"]
+  },
+  {
+    id: 5, name: "Grilled Squid", jp: "មឹកអាំង", price: 20000,
+    img: "/img_html/grill_squid.png",
+    desc: "The most popular seafood trend, where squid are grilled for 15 minutes. Having it with Koh Kong Fish Sauce will be a perfect combination.",
+    tags: ["Squid","Fish Sauce","Salad"]
+  },
+  {
+    id: 6, name: "Kuy Teav Khmer", jp: "គុយទាវ", price: 20000,
+    img: "/img_html/Kuy_Teav.png",
+    desc: "A delicacy with no preference of either breakfast, lunch or dinner. Any time is possible with this soup. Riched in Flavors.",
+    tags: ["Pork","Noodle","Soup","Meat Ball"]
+  },
+  {
+    id: 7, name: "Lot Cha", jp: "លោតឆា", price: 20000,
+    img: "/img_html/lot_cha.png",
+    desc: "Fried shorted noodle, that comes with Pate, fried egg and fried beef. The taste is just uniquely fine.",
+    tags: ["Short Noodle","Egg","Pate","Beef"]
+  },
+  {
+    id: 8, name: "Nom Ormsom", jp: "នំអន្សម", price: 20000,
+    img: "/img_html/nom_ormsom.png",
+    desc: "Traditional Khmer Food, that role as a snack or meal. Having one of it will make customer full for the whole meal.",
+    tags: ["Pork","Sticky Rice","Bean"]
+  },
+  {
+    id: 9, name: "Papaya Salad", jp: "បុកល្ហុង", price: 22000,
+    img: "/img_html/papaya_salad.png",
+    desc: "Famous Salad Delicacy serving for someone who loves spicy. The taste is consist of sweet, spicy and sour.",
+    tags: ["Papaya","Seafood","Fish Sauce","Chili"]
+  },
+  {
+    id: 10, name: "Grilled Beef Skew", jp: "សាច់គោអាំង", price: 22000,
+    img: "/img_html/Sach_Ko_Ang.png",
+    desc: "Traditional Khmer Street Food, Grilled Beef Skew making the chit-chat become longer and much enjoyable.",
+    tags: ["Beef","Marinated Grill Sauce","Cucumber Salad"]
+  }
+];
+
+// Format price as Khmer Riel
+function fmt(n) {
+  return n.toLocaleString('km-KH') + ' ៛';
+}
+
+// ─── RENDER MENU ────────────────────────────────────────
+const grid = document.getElementById('menuGrid');
+menu.forEach((item, i) => {
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.style.animationDelay = (0.05 + i * 0.05) + 's';
+  card.innerHTML = `
+    <div class="card-art" style="background:linear-gradient(135deg,#fff8ee,#fde8c8); padding:0;">
+      <img src="${item.img}" alt="${item.name}"
+        style="width:100%;height:100%;object-fit:cover;display:block;"
+        onerror="this.style.display='none';this.parentElement.style.display='flex';this.parentElement.style.alignItems='center';this.parentElement.style.justifyContent='center';"
+      />
+      <div class="add-overlay">
+        <button class="add-overlay-btn">＋ Add to Cart</button>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="card-header">
+        <div>
+          <div class="dish-name">${item.name}</div>
+          <div class="dish-jp">${item.jp}</div>
+        </div>
+        <div class="dish-price">${fmt(item.price)}</div>
+      </div>
+      <p class="dish-desc">${item.desc}</p>
+      <div class="tags">${item.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div>
+    </div>
+  `;
+  // Click on card or button
+  card.querySelector('.add-overlay-btn').addEventListener('click', (e) => {
+    e.stopPropagation();
+    addToCart(item.id);
+    card.classList.remove('added-flash');
+    void card.offsetWidth;
+    card.classList.add('added-flash');
+  });
+  card.addEventListener('click', () => {
+    addToCart(item.id);
+    card.classList.remove('added-flash');
+    void card.offsetWidth;
+    card.classList.add('added-flash');
+  });
+  grid.appendChild(card);
+});
+
+// ─── CART STATE ─────────────────────────────────────────
+let cart = []; // [{id, qty}]
+
+function addToCart(id) {
+  const existing = cart.find(c => c.id === id);
+  if (existing) existing.qty++;
+  else cart.push({ id, qty: 1 });
+  renderCart();
+}
+function removeItem(id) {
+  cart = cart.filter(c => c.id !== id);
+  renderCart();
+}
+function changeQty(id, delta) {
+  const item = cart.find(c => c.id === id);
+  if (!item) return;
+  item.qty += delta;
+  if (item.qty <= 0) cart = cart.filter(c => c.id !== id);
+  renderCart();
+}
+
+function totalItems() { return cart.reduce((s,c) => s + c.qty, 0); }
+function totalPrice() {
+  return cart.reduce((s,c) => {
+    const d = menu.find(m => m.id === c.id);
+    return s + d.price * c.qty;
+  }, 0);
+}
+
+function renderCart() {
+  const count = totalItems();
+  const countEl = document.getElementById('cartCount');
+  countEl.textContent = count;
+  countEl.classList.toggle('visible', count > 0);
+
+  const list = document.getElementById('cartItemsList');
+  const empty = document.getElementById('emptyCart');
+  const subtotal = document.getElementById('subtotalVal');
+  const itemsCount = document.getElementById('itemsCount');
+  const checkoutBtn = document.getElementById('checkoutBtn');
+
+  subtotal.textContent = fmt(totalPrice());
+  itemsCount.textContent = count + (count === 1 ? ' item' : ' items');
+  checkoutBtn.disabled = count === 0;
+
+  // Re-render items
+  list.innerHTML = '';
+  if (cart.length === 0) {
+    const e = document.createElement('div');
+    e.className = 'empty-cart';
+    e.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="#e8dfd0" stroke-width="1.2"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg><p>Your cart is empty</p>`;
+    list.appendChild(e);
+    return;
+  }
+
+  cart.forEach(c => {
+    const d = menu.find(m => m.id === c.id);
+    const row = document.createElement('div');
+    row.className = 'cart-item';
+    row.innerHTML = `
+      <div class="ci-img"><img src="${d.img}" alt="${d.name}" onerror="this.style.display='none'"></div>
+      <div class="ci-info">
+        <div class="ci-name">${d.name}</div>
+        <div class="ci-price">${fmt(d.price)}</div>
+      </div>
+      <div class="ci-qty">
+        <button class="qty-btn" data-id="${d.id}" data-delta="-1">−</button>
+        <span class="qty-num">${c.qty}</span>
+        <button class="qty-btn" data-id="${d.id}" data-delta="1">+</button>
+      </div>
+      <button class="ci-del" data-id="${d.id}" aria-label="Remove">
+        <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+      </button>
+    `;
+    row.querySelector('.ci-del').addEventListener('click', () => removeItem(d.id));
+    row.querySelectorAll('.qty-btn').forEach(btn => {
+      btn.addEventListener('click', () => changeQty(+btn.dataset.id, +btn.dataset.delta));
+    });
+    list.appendChild(row);
+  });
+}
+
+// ─── DRAWER OPEN/CLOSE ──────────────────────────────────
+const cartFab = document.getElementById('cartFab');
+const backdrop = document.getElementById('cartBackdrop');
+const drawer   = document.getElementById('cartDrawer');
+const drawerClose = document.getElementById('drawerClose');
+
+function openDrawer() { backdrop.classList.add('open'); drawer.classList.add('open'); }
+function closeDrawer() { backdrop.classList.remove('open'); drawer.classList.remove('open'); }
+
+cartFab.addEventListener('click', openDrawer);
+backdrop.addEventListener('click', closeDrawer);
+drawerClose.addEventListener('click', closeDrawer);
+
+// ─── CHECKOUT ───────────────────────────────────────────
+const payModal    = document.getElementById('payModal');
+const payModalBox = document.getElementById('payModalBox');
+
+document.getElementById('checkoutBtn').addEventListener('click', () => {
+  closeDrawer();
+  openPaymentModal();
+});
+
+let selectedPayment = null;
+
+function openPaymentModal() {
+  selectedPayment = null;
+  payModalBox.innerHTML = `
+    <div class="modal-title">Checkout</div>
+    <div class="modal-sub">ការបង់ប្រាក់ · Select Payment Method</div>
+
+    <div class="pay-options">
+      <div class="pay-opt" id="optCard" data-method="card">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#c9922a" stroke-width="1.6">
+          <rect x="1" y="4" width="22" height="16" rx="2"/>
+          <line x1="1" y1="10" x2="23" y2="10"/>
+        </svg>
+        <div class="pay-opt-label">Credit Card</div>
+        <div class="pay-opt-sub">Visa · Mastercard</div>
+      </div>
+      <div class="pay-opt" id="optCash" data-method="cash">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#c9922a" stroke-width="1.6">
+          <rect x="2" y="6" width="20" height="12" rx="2"/>
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M2 10h2M20 10h2M2 14h2M20 14h2"/>
+        </svg>
+        <div class="pay-opt-label">Cash</div>
+        <div class="pay-opt-sub">Pay at counter</div>
+      </div>
+    </div>
+
+    <div class="modal-total">
+      <span class="modal-total-label">Order Total</span>
+      <span class="modal-total-val">${fmt(totalPrice())}</span>
+    </div>
+
+    <button class="pay-btn" id="payNowBtn" disabled>Confirm Payment</button>
+    <button class="modal-back" id="backToCart">← Back to cart</button>
+  `;
+
+  payModal.classList.add('open');
+
+  // Payment option selection
+  payModalBox.querySelectorAll('.pay-opt').forEach(opt => {
+    opt.addEventListener('click', () => {
+      payModalBox.querySelectorAll('.pay-opt').forEach(o => o.classList.remove('selected'));
+      opt.classList.add('selected');
+      selectedPayment = opt.dataset.method;
+      payModalBox.querySelector('#payNowBtn').disabled = false;
+    });
+  });
+
+  payModalBox.querySelector('#payNowBtn').addEventListener('click', () => {
+    showSuccess();
+  });
+
+  payModalBox.querySelector('#backToCart').addEventListener('click', () => {
+    payModal.classList.remove('open');
+    openDrawer();
+  });
+}
+
+function showSuccess() {
+  const method = selectedPayment === 'card' ? 'Credit Card' : 'Cash';
+  const ref = 'CK-' + Math.random().toString(36).substring(2,8).toUpperCase();
+  const total = fmt(totalPrice());
+
+  payModalBox.innerHTML = `
+    <div class="success-modal">
+      <div class="success-icon">
+        <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <div class="success-title">Payment Successful!</div>
+      <div class="success-sub">អរគុណ · Thank You</div>
+      <p class="success-msg">Your order has been received and is now being prepared. We'll have it ready for you shortly!</p>
+      <div class="success-ref">
+        Payment via <strong>${method}</strong>
+        Order Total: <strong style="color:var(--red)">${total}</strong>
+        Reference: <strong>${ref}</strong>
+      </div>
+      <button class="done-btn" id="doneBtn">Done</button>
+    </div>
+  `;
+
+  payModalBox.querySelector('#doneBtn').addEventListener('click', () => {
+    payModal.classList.remove('open');
+    // Reset cart
+    cart = [];
+    renderCart();
+  });
+}
+
+// ─── INIT ───────────────────────────────────────────────
+renderCart();
+</script>
+</body>
+</html>
